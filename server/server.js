@@ -16,15 +16,20 @@ app.use(express.json());
 
 const allowedOrigins = [ 'http://localhost:5173', process.env.CLIENT_URL, ].filter(Boolean);
 
-app.use(
-  cors({
-    origin: [
-      'http://localhost:5173',
-      process.env.CLIENT_URL, // e.g., https://slotdesk.vercel.app
-    ].filter(Boolean),
-    credentials: true,
-  })
-);
+app.use(cors({
+  origin: (origin, callback) => {
+    if (
+      !origin ||
+      origin === process.env.CLIENT_URL ||
+      origin.endsWith('.vercel.app')
+    ) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true,
+}));
 app.use('/api/blocked-dates', blockedDateRoutes);
 
 app.use(express.json({limit: '1mb'}));
